@@ -176,7 +176,7 @@ function viewHome(el) {
         </div>
         <div class="hero-trust">
           <div class="avatars">${["AK", "FS", "IB", "MC", "+"].map((x, i) => `<span style="background:${PALETTE[i]}">${x}</span>`).join("")}</div>
-          <span><b id="trust-n">Graduates</b> have already registered. Takes about 4 minutes.</span>
+          <span id="trust-line">Join Sierra Leone's Türkiye graduates. Takes about 4 minutes.</span>
         </div>
       </div>
       <div class="emblem-stage" aria-hidden="true">
@@ -249,7 +249,7 @@ function viewHome(el) {
     $("#chip-grad").textContent = s.graduated.toLocaleString();
     $("#chip-cities").textContent = s.cities;
     $("#chip-countries").textContent = s.countries;
-    $("#trust-n").textContent = s.total ? `${s.total.toLocaleString()} graduates` : "Be the first —";
+    $("#trust-line").innerHTML = s.total ? `<b>${s.total.toLocaleString()} ${s.total === 1 ? "graduate has" : "graduates have"}</b> already registered. Takes about 4 minutes.` : "<b>Be the first to register!</b> It takes about 4 minutes.";
     const mini = $("#home-mini");
     mini.querySelector(".skel").outerHTML = bars(s.byCity.slice(0, 7));
     if (mini.classList.contains("in")) animateCharts(mini);
