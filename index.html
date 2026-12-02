@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FTG-SL · Foundation of Türkiye Graduates – Sierra Leone</title>
+  <meta name="description" content="The official registry of Sierra Leoneans who studied in Türkiye. Register your journey and join the FTG-SL community." />
+  <meta name="theme-color" content="#24478f" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <meta property="og:title" content="Foundation of Türkiye Graduates – Sierra Leone" />
+  <meta property="og:description" content="Studied in Türkiye? Register your journey and join the FTG-SL network." />
+  <meta property="og:image" content="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a href="#home" class="brand" aria-label="FTG-SL home">
+        <img src="assets/emblem.png" alt="" width="44" height="44" />
+        <span>
+          <strong>FTG<span class="dash">–</span>SL</strong>
+          <small>Foundation of Türkiye Graduates</small>
+        </span>
+      </a>
+      <nav class="links" id="links">
+        <a href="#home" data-route="home">Home</a>
+        <a href="#community" data-route="community">Community</a>
+        <a href="#about" data-route="about">About</a>
+        <a href="#admin" data-route="admin">Admin</a>
+        <a href="#register" class="btn btn-primary btn-sm" data-route="register">Register now</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand brand-foot">
+          <img src="assets/emblem.png" alt="" width="52" height="52" />
+          <span><strong>FTG – SL</strong><small>Foundation of Türkiye Graduates · Sierra Leone</small></span>
+        </div>
+        <p class="muted">Connecting every Sierra Leonean who studied in Türkiye — to each other, to opportunity, and to the nation.</p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <a href="#register">Register</a>
+        <a href="#community">Community insights</a>
+        <a href="#about">About & privacy</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a id="contact-email" href="#"></a>
+        <span class="muted">Freetown, Sierra Leone</span>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© <span id="year"></span> Foundation of Türkiye Graduates – Sierra Leone</span>
+      <span class="flags" aria-hidden="true"><i class="f-sl"></i><i class="f-tr"></i></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
