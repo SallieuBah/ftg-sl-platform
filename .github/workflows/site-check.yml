@@ -30,12 +30,13 @@ jobs:
           done
           echo "== Authoritative answer"; NS=$(dig +short NS ftgsl.org | head -1); [ -n "$NS" ] && dig +noall +answer "$DOMAIN" @"$NS" || echo "no NS found"
           echo "== CAA records (can block certificates)"; dig +short CAA ftgsl.org; dig +short CAA "$DOMAIN"
+          for h in ftgsl.org www.ftgsl.org; do echo -n "== $h A: "; dig +short A "$h" @1.1.1.1 | tr '\n' ' '; echo; done
 
       - name: HTTPS certificate and responses
         run: |
           echo "== Certificate served for $DOMAIN"
           echo | openssl s_client -servername "$DOMAIN" -connect "$DOMAIN:443" 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName || echo "!! could not read a certificate"
-          for u in "https://$DOMAIN/" "http://$DOMAIN/" "$NETLIFY_URL/" "https://$DOMAIN/js/app.js" "https://$DOMAIN/css/styles.css" "https://$DOMAIN/assets/og-image.png"; do
+          for u in "https://ftgsl.org/" "https://www.ftgsl.org/" "https://$DOMAIN/" "http://$DOMAIN/" "$NETLIFY_URL/" "https://$DOMAIN/js/app.js" "https://$DOMAIN/css/styles.css" "https://$DOMAIN/assets/og-image.png"; do
             echo "== $u"
             curl -sS -o /dev/null -L --max-time 30 -A "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" \
               -w "  status=%{http_code} final=%{url_effective} bytes=%{size_download} time=%{time_total}s ip=%{remote_ip}\n" "$u" || echo "  !! request failed"
