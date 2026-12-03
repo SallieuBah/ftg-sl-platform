@@ -107,3 +107,13 @@ assets/             logo and icons
   data-saving browser such as Opera Mini. Ask them to open the link in an up-to-date Google Chrome.
 - If they see a **Netlify login page**, the project is private. In Netlify go to
   **Manage → General → Project visibility** and make production public.
+
+## Keeping the free database awake
+Supabase pauses free-plan projects after about a week without activity. The GitHub Action
+`.github/workflows/keep-database-awake.yml` asks the database for the public statistics once a
+day so that never happens. If a run fails, GitHub emails you: open the Supabase dashboard and
+click **Restore**. You can also run it by hand from the repository's **Actions** tab.
+
+## Backups
+The free plan has no automatic backups. Once a month, sign in to **Admin** and click
+**Export CSV**, and keep the file somewhere safe (for example Google Drive).
