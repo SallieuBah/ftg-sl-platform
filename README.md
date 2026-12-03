@@ -73,7 +73,7 @@ Any static host works. Free options:
 - **Vercel** or **Cloudflare Pages:** import the folder or a GitHub repository; no build command is needed
 - **GitHub Pages:** push the folder to a repository and enable Pages
 
-Then point your domain (for example `ftg-sl.org`) at it from the host's dashboard.
+The live platform is at **https://alumni.ftgsl.org** (domain `ftgsl.org`, managed in Netlify DNS).
 
 ## Privacy and security
 - The table is protected by row-level security: anonymous visitors can insert only. Only accounts listed in `admins` can read, update or delete records.

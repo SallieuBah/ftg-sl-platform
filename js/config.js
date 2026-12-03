@@ -13,5 +13,5 @@ export const CONFIG = {
 
   ORG_NAME: "Foundation of Türkiye Graduates – Sierra Leone",
   ORG_SHORT: "FTG-SL",
-  CONTACT_EMAIL: "info@ftg-sl.org",
+  CONTACT_EMAIL: "info@ftgsl.org",
 };
