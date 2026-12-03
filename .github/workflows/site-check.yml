@@ -50,8 +50,8 @@ jobs:
         run: |
           mkdir -p shots && cd shots
           npm init -y >/dev/null
-          npm install --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1
-          npx playwright install --with-deps webkit chromium >/dev/null 2>&1
+          npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps webkit chromium 2>&1 | tail -5
           cat > check.mjs <<'EOF'
           import { webkit, chromium, devices } from "playwright";
           const url = "https://" + process.env.DOMAIN + "/";
