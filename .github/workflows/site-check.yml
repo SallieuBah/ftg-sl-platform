@@ -46,6 +46,34 @@ jobs:
           curl -sS -o /dev/null -w "  public_stats status=%{http_code}\n" -X POST "$SUPABASE_URL/rest/v1/rpc/public_stats" \
             -H "apikey: sb_publishable_UJX73DDqb8DXj5loEwuTJw_wKla-T0x" -H "Content-Type: application/json" -d '{}'
 
+      - name: Test from inside Sierra Leone and West Africa (Globalping probes)
+        continue-on-error: true
+        run: |
+          run_test () { # $1 = JSON body
+            id=$(curl -sS -X POST https://api.globalping.io/v1/measurements -H 'Content-Type: application/json' -d "$1" | jq -r '.id // empty')
+            [ -z "$id" ] && { echo "  !! could not start test (no probes available?)"; return; }
+            for i in $(seq 1 30); do
+              r=$(curl -sS "https://api.globalping.io/v1/measurements/$id")
+              [ "$(echo "$r" | jq -r .status)" != "in-progress" ] && break; sleep 2
+            done
+            echo "$r" | jq -r '.results[] | "  [\(.probe.country) \(.probe.city) · \(.probe.network)] " + (
+              if .result.status == "failed" then "FAILED: " + (.result.rawOutput // "" | .[0:200])
+              elif .result.statusCode then "HTTP \(.result.statusCode) in \(.result.timings.total)ms  tls=\(.result.tls.authorized // "n/a")"
+              elif .result.answers then "DNS answers: " + ([.result.answers[].value] | join(", ")) + (if (.result.answers|length)==0 then "NONE (\(.result.statusCodeName // ""))" else "" end) + "  resolver=\(.result.resolver // "probe default")"
+              else (.result.rawOutput // "no output" | .[0:200]) end)'
+          }
+          for area in '{"country":"SL"}' '{"country":"LR"}' '{"country":"GN"}' '{"country":"GH"}' '{"country":"NG"}'; do
+            echo "=== Probes in $area"
+            echo " -- DNS lookup of $DOMAIN using the local network's own resolver"
+            run_test "{\"type\":\"dns\",\"target\":\"$DOMAIN\",\"locations\":[$area],\"limit\":3}"
+            echo " -- Open https://$DOMAIN/"
+            run_test "{\"type\":\"http\",\"target\":\"$DOMAIN\",\"locations\":[$area],\"limit\":3,\"measurementOptions\":{\"protocol\":\"HTTPS\",\"request\":{\"method\":\"GET\",\"path\":\"/\"}}}"
+            echo " -- Open https://ftg-sl-platform.netlify.app/"
+            run_test "{\"type\":\"http\",\"target\":\"ftg-sl-platform.netlify.app\",\"locations\":[$area],\"limit\":2,\"measurementOptions\":{\"protocol\":\"HTTPS\",\"request\":{\"method\":\"GET\",\"path\":\"/\"}}}"
+            echo " -- Reach the database"
+            run_test "{\"type\":\"http\",\"target\":\"pqcbmvwieqxbklhoqket.supabase.co\",\"locations\":[$area],\"limit\":2,\"measurementOptions\":{\"protocol\":\"HTTPS\",\"request\":{\"method\":\"GET\",\"path\":\"/rest/v1/\"}}}"
+          done
+
       - name: Open the site like an iPhone (Safari engine) and an Android phone
         run: |
           mkdir -p shots && cd shots
