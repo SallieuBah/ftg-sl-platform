@@ -1,0 +1,92 @@
+# Manual health check of the live site, run from GitHub's servers.
+# Actions tab -> "Site check" -> Run workflow. Read the log and download the
+# "site-check" artifact for iPhone/Android screenshots.
+name: Site check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOMAIN: alumni.ftgsl.org
+      NETLIFY_URL: https://ftg-sl-platform.netlify.app
+      SUPABASE_URL: https://pqcbmvwieqxbklhoqket.supabase.co
+    steps:
+      - name: DNS from several public resolvers
+        run: |
+          sudo apt-get install -y -qq dnsutils >/dev/null
+          echo "== Name servers of ftgsl.org"; dig +short NS ftgsl.org
+          for r in 1.1.1.1 8.8.8.8 9.9.9.9 208.67.222.222; do
+            echo "== Resolver $r"
+            echo -n "  A:     "; dig +short A    "$DOMAIN" @"$r" | tr '\n' ' '; echo
+            echo -n "  AAAA:  "; dig +short AAAA "$DOMAIN" @"$r" | tr '\n' ' '; echo
+            echo -n "  CNAME: "; dig +short CNAME "$DOMAIN" @"$r" | tr '\n' ' '; echo
+          done
+          echo "== Authoritative answer"; NS=$(dig +short NS ftgsl.org | head -1); [ -n "$NS" ] && dig +noall +answer "$DOMAIN" @"$NS" || echo "no NS found"
+          echo "== CAA records (can block certificates)"; dig +short CAA ftgsl.org; dig +short CAA "$DOMAIN"
+
+      - name: HTTPS certificate and responses
+        run: |
+          echo "== Certificate served for $DOMAIN"
+          echo | openssl s_client -servername "$DOMAIN" -connect "$DOMAIN:443" 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName || echo "!! could not read a certificate"
+          for u in "https://$DOMAIN/" "http://$DOMAIN/" "$NETLIFY_URL/" "https://$DOMAIN/js/app.js" "https://$DOMAIN/css/styles.css" "https://$DOMAIN/assets/og-image.png"; do
+            echo "== $u"
+            curl -sS -o /dev/null -L --max-time 30 -A "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" \
+              -w "  status=%{http_code} final=%{url_effective} bytes=%{size_download} time=%{time_total}s ip=%{remote_ip}\n" "$u" || echo "  !! request failed"
+          done
+          echo "== Page title and login check"
+          curl -sSL --max-time 30 "https://$DOMAIN/" | grep -oE "<title>[^<]*</title>|password|Log in|netlify-identity|Visitor access" | sort | uniq -c | head
+          echo "== Database answers"
+          curl -sS -o /dev/null -w "  public_stats status=%{http_code}\n" -X POST "$SUPABASE_URL/rest/v1/rpc/public_stats" \
+            -H "apikey: sb_publishable_UJX73DDqb8DXj5loEwuTJw_wKla-T0x" -H "Content-Type: application/json" -d '{}'
+
+      - name: Open the site like an iPhone (Safari engine) and an Android phone
+        run: |
+          mkdir -p shots && cd shots
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.56.1 >/dev/null 2>&1
+          npx playwright install --with-deps webkit chromium >/dev/null 2>&1
+          cat > check.mjs <<'EOF'
+          import { webkit, chromium, devices } from "playwright";
+          const url = "https://" + process.env.DOMAIN + "/";
+          let bad = false;
+          for (const [name, engine, device] of [["iphone", webkit, devices["iPhone 15 Pro Max"]], ["android", chromium, devices["Pixel 7"]]]) {
+            const b = await engine.launch();
+            const ctx = await b.newContext({ ...device });
+            const p = await ctx.newPage();
+            const errs = [];
+            p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
+            p.on("console", (m) => m.type() === "error" && errs.push("console: " + m.text()));
+            p.on("requestfailed", (r) => errs.push("failed: " + r.url() + " " + (r.failure()?.errorText || "")));
+            try {
+              const res = await p.goto(url, { waitUntil: "load", timeout: 45000 });
+              await p.waitForTimeout(6000);
+              const h1 = await p.locator("h1").first().textContent().catch(() => null);
+              const fallback = await p.locator(".boot-fail").count();
+              const demo = await p.locator(".banner-demo").count();
+              console.log(`[${name}] status=${res?.status()} url=${p.url()} h1=${JSON.stringify(h1)} fallbackShown=${fallback > 0} demoBanner=${demo > 0}`);
+              await p.screenshot({ path: `${name}-home.png`, fullPage: false });
+              await p.goto(url + "#register"); await p.waitForTimeout(3000);
+              await p.screenshot({ path: `${name}-register.png`, fullPage: false });
+              if (!h1 || fallback) bad = true;
+            } catch (e) { bad = true; console.log(`[${name}] FAILED to open: ${e.message}`); }
+            console.log(`[${name}] errors:\n  ` + (errs.join("\n  ") || "none"));
+            await b.close();
+          }
+          process.exit(bad ? 1 : 0);
+          EOF
+          node check.mjs
+
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-check
+          path: shots/*.png
+          retention-days: 7
