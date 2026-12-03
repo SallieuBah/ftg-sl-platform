@@ -7,7 +7,7 @@ export const IS_DEMO = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY;
 let _sb = null;
 async function sb() {
   if (!_sb) {
-    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    const { createClient } = await import("@supabase/supabase-js"); // bundled at build time
     _sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
   }
   return _sb;
@@ -127,7 +127,7 @@ export async function submitGraduate(record) {
     if (rows.some((r) => r.email.toLowerCase() === record.email.toLowerCase())) {
       const e = new Error("duplicate"); e.code = "duplicate"; throw e;
     }
-    rows.push({ ...record, id: crypto.randomUUID(), created_at: new Date().toISOString() });
+    rows.push({ ...record, id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2), created_at: new Date().toISOString() });
     demoSave(rows);
     await new Promise((r) => setTimeout(r, 700));
     return;

@@ -22,19 +22,25 @@ What each person can submit:
 
 ## Try it locally
 
-The site has no build step. Serve the folder with any static server:
+You need Node.js 18 or newer and Python 3. The build step converts the code so it also runs on
+older phones (Android Chrome/WebView 64+ from about 2018, iPhones on iOS 14.5+), bundles the
+database library, and writes the finished site to `dist/`.
 
 ```bash
 cd ftg-sl-platform
 ```
 
 ```bash
-python3 -m http.server 8080
+npm install
 ```
 
-Then open http://localhost:8080. Opening `index.html` by double-clicking will not work; it must be served.
+```bash
+npm run serve
+```
 
-Out of the box it runs in **demo mode**: it uses 64 sample records, and new registrations are saved only in your browser.
+Then open http://localhost:8080. Netlify runs the same build automatically on every push.
+
+If `js/config.js` has no Supabase details, it runs in **demo mode**: it uses 64 sample records, and new registrations are saved only in your browser.
 The admin passcode in demo mode is `ftg-admin`; change it in `js/config.js`.
 
 ## Go live (about 15 minutes, free)
@@ -83,12 +89,21 @@ Then point your domain (for example `ftg-sl.org`) at it from the host's dashboar
 
 ## Files
 ```
-index.html          page shell (header, footer)
+index.html          page shell (header, footer, loading screen, old-browser message)
 css/styles.css      all styling
 js/app.js           pages, registration wizard, charts, admin dashboard
 js/store.js         data layer (Supabase or demo)
 js/data.js          universities, cities, countries and other lists
+js/polyfills.js     fallbacks for older phone browsers
 js/config.js        your settings ← edit this
+build.mjs           converts and bundles the site into dist/ (npm run build)
+netlify.toml        Netlify settings: runs the build, publishes dist/
 supabase/schema.sql database tables, security rules, statistics function
 assets/             logo and icons
 ```
+
+## If someone can't open the site
+- If they see **"This page could not open on your browser"**, their browser is too old or is a
+  data-saving browser such as Opera Mini. Ask them to open the link in an up-to-date Google Chrome.
+- If they see a **Netlify login page**, the project is private. In Netlify go to
+  **Manage → General → Project visibility** and make production public.

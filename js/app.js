@@ -1,3 +1,4 @@
+import "./polyfills.js";
 import { CONFIG } from "./config.js";
 import {
   UNIVERSITIES, TURKISH_CITIES, COUNTRIES, SL_DISTRICTS, LEVELS, STUDY_STATUS, FUNDING, STOP_REASONS,
@@ -836,3 +837,4 @@ $("#burger").onclick = (e) => {
 addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 8), { passive: true });
 addEventListener("hashchange", route);
 route();
+window.__ftgStarted = true;

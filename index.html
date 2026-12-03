@@ -38,7 +38,16 @@
     </div>
   </header>
 
-  <main id="view" tabindex="-1"></main>
+  <main id="view" tabindex="-1">
+    <div class="boot" id="boot">
+      <div class="boot-spin" aria-hidden="true"></div>
+      <p>Loading the FTG-SL registry…</p>
+    </div>
+  </main>
+  <noscript>
+    <div class="boot-fail"><h2>Please turn on JavaScript</h2>
+      <p>This registration form needs JavaScript. Open this page in <b>Google Chrome</b>, or turn off "data saving" / "extreme" mode in your browser, then try again.</p></div>
+  </noscript>
 
   <footer class="footer">
     <div class="wrap footer-grid">
@@ -71,6 +80,35 @@
   <div id="modal-root"></div>
   <canvas id="confetti" aria-hidden="true"></canvas>
 
-  <script type="module" src="js/app.js"></script>
+  <script>
+    // Plain old JavaScript on purpose: this must run even on browsers too old for the main app.
+    (function () {
+      var shown = false;
+      function fail(reason) {
+        if (window.__ftgStarted || shown) return;
+        shown = true;
+        var v = document.getElementById("view");
+        if (!v) return;
+        v.innerHTML =
+          '<div class="boot-fail"><h2>This page could not open on your browser</h2>' +
+          '<p>' + reason + '</p>' +
+          '<p><b>What to do:</b></p><ol>' +
+          '<li>Open this link in <b>Google Chrome</b> (not Opera Mini or a "lite" browser).</li>' +
+          '<li>Update Chrome from the Play Store / App Store.</li>' +
+          '<li>If you are on mobile data, check you have data, or try again on Wi-Fi.</li></ol>' +
+          '<p><button type="button" onclick="location.reload()">Try again</button></p></div>';
+      }
+      var ua = navigator.userAgent || "";
+      if (/Opera Mini|OPiOS.*Mini/i.test(ua)) {
+        window.__ftgMini = true;
+        setTimeout(function () { fail("Opera Mini cannot run this form."); }, 2500);
+      }
+      window.addEventListener("error", function (e) {
+        if (e && e.filename && /app\.js/.test(e.filename)) fail("Your browser is too old for this page.");
+      });
+      setTimeout(function () { fail("The page took too long to load. Your connection may be slow, or your browser may be too old."); }, 20000);
+    })();
+  </script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "name": "ftg-sl-platform",
+  "private": true,
+  "type": "module",
+  "description": "Graduate registry for the Foundation of Türkiye Graduates – Sierra Leone",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "npm run build && python3 -m http.server 8080 --directory dist"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

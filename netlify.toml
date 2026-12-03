@@ -1,7 +1,11 @@
-# Netlify settings: plain static site, no build step.
+# Netlify settings. The site is converted for older phone browsers by
+# build.mjs (npm run build) and published from the dist/ folder.
 [build]
-  publish = "."
-  command = ""
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
 
 [[headers]]
   for = "/*"
@@ -11,9 +15,12 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# The database setup file and docs don't need to be served to visitors.
-[[redirects]]
-  from = "/supabase/*"
-  to = "/404"
-  status = 404
-  force = true
+# Always fetch the newest page and script after an update.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "no-cache"
