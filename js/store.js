@@ -141,6 +141,34 @@ export async function submitGraduate(record) {
   }
 }
 
+/* Self-service: a graduate opens / edits their own record with email + reference code. */
+const sameCode = (a, b) => String(a || "").trim().toUpperCase() === String(b || "").trim().toUpperCase();
+export async function getMyRegistration(email, code) {
+  if (IS_DEMO) {
+    await new Promise((r) => setTimeout(r, 400));
+    return demoLoad().find((r) => r.email.toLowerCase() === email.trim().toLowerCase() && sameCode(r.reference_code, code)) || null;
+  }
+  const client = await sb();
+  const { data, error } = await client.rpc("get_registration", { p_email: email, p_code: code });
+  if (error) throw error;
+  return data;
+}
+export async function updateMyRegistration(email, code, record) {
+  if (IS_DEMO) {
+    const rows = demoLoad();
+    const r = rows.find((x) => x.email.toLowerCase() === email.trim().toLowerCase() && sameCode(x.reference_code, code));
+    if (!r) return false;
+    Object.assign(r, record, { email: r.email, reference_code: r.reference_code, updated_at: new Date().toISOString() });
+    demoSave(rows);
+    await new Promise((res) => setTimeout(res, 600));
+    return true;
+  }
+  const client = await sb();
+  const { data, error } = await client.rpc("update_registration", { p_email: email, p_code: code, p_data: record });
+  if (error) throw error;
+  return data === true;
+}
+
 export async function getStats() {
   if (IS_DEMO) return computeStats(demoLoad());
   const client = await sb();

@@ -144,13 +144,14 @@ function donut(segments, centerLabel) {
 }
 
 /* ═══════════════════════ Router ═══════════════════════ */
-const routes = { home: viewHome, register: viewRegister, community: viewCommunity, about: viewAbout, admin: viewAdmin };
+const routes = { home: viewHome, register: (el) => viewRegister(el), update: viewUpdate, community: viewCommunity, about: viewAbout, admin: viewAdmin };
 const view = $("#view");
 
 function route() {
   const name = (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0]) || "home";
   if (name === "view") return; // skip-link target, not a page
   const fn = routes[name] || viewHome;
+  editing = null;
   $$("#links a").forEach((a) => a.classList.toggle("active", a.dataset.route === name));
   $("#links").classList.remove("open");
   $("#burger").setAttribute("aria-expanded", "false");
@@ -308,7 +309,7 @@ function viewAbout(el) {
       <li><b>Where you are now</b>: country, occupation and sector, so we can understand our collective impact and build partnerships.</li>
     </ul>
     <h2>Your privacy</h2>
-    <p>Your personal information is only visible to authorised FTG-SL administrators. The public <a href="#community">community page</a> shows <b>only anonymous totals</b>. We will never sell your data or publish your contact details. To update or delete your record, email <a href="mailto:${esc(CONFIG.CONTACT_EMAIL)}">${esc(CONFIG.CONTACT_EMAIL)}</a> with your reference code.</p>
+    <p>Your personal information is only visible to authorised FTG-SL administrators. The public <a href="#community">community page</a> shows <b>only anonymous totals</b>. We will never sell your data or publish your contact details. To update your record, go to <a href="#update">Update my details</a> and enter your email and reference code. To delete your record, contact the FTG-SL team with your reference code.</p>
     ${store.IS_DEMO ? `<h2>For the site owner: going live</h2><p>This copy is running in <b>demo mode</b>. Registrations are saved only in this browser. To collect real registrations from everyone, create a free Supabase project, run <code>supabase/schema.sql</code>, and put your project URL and anon key in <code>js/config.js</code>. Full steps are in <code>README.md</code>.</p>` : ""}
     <p style="margin-top:2em"><a href="#register" class="btn btn-primary">Register your journey ${I.arrow}</a></p>
   </article>`;
@@ -331,6 +332,7 @@ const blankForm = () => ({
   support_areas: [], story: "", consent: false, website: "",
 });
 let form, step = 0;
+let editing = null; // { email, code } while a graduate is updating their own record
 
 function loadDraft() {
   try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (d?.form) { return d; } } catch {}
@@ -338,6 +340,7 @@ function loadDraft() {
 }
 let saveT;
 function saveDraft() {
+  if (editing) return; // edits are not drafts
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step }));
@@ -345,18 +348,34 @@ function saveDraft() {
   }, 300);
 }
 
-function viewRegister(el) {
-  const d = loadDraft();
-  form = { ...blankForm(), ...(d?.form || {}) };
+// Turns a saved record into form values (numbers and nulls become strings).
+function recordToForm(rec) {
+  const str = (v) => (v === null || v === undefined ? "" : String(v));
+  const f = blankForm();
+  Object.keys(f).forEach((k) => { if (k !== "studies" && k !== "support_areas" && k !== "consent" && k in rec) f[k] = str(rec[k]); });
+  f.support_areas = Array.isArray(rec.support_areas) ? rec.support_areas.slice() : [];
+  f.studies = (rec.studies || []).map((s) => { const b = blankStudy(); Object.keys(b).forEach((k) => (b[k] = str(s[k]))); return b; });
+  if (!f.studies.length) f.studies = [blankStudy()];
+  f.consent = true;
+  return f;
+}
+
+function viewRegister(el, loaded) {
+  const d = loaded ? null : loadDraft();
+  form = loaded ? recordToForm(loaded) : { ...blankForm(), ...(d?.form || {}) };
   if (!form.studies?.length) form.studies = [blankStudy()];
-  step = Math.min(d?.step || 0, STEPS.length - 1);
+  step = loaded ? 0 : Math.min(d?.step || 0, STEPS.length - 1);
   el.innerHTML = `
   <div class="wrap reg-shell">
     <aside class="reg-aside">
-      <h2>Register your journey</h2>
-      <p>Thank you for being part of the FTG-SL community. It takes about 4 minutes.</p>
+      ${editing
+        ? `<h2>Update your details</h2>
+      <p>You are editing the record <b>${esc(loaded.reference_code || editing.code)}</b>. Change anything that is new, then press <b>Save changes</b> on the last step.</p>`
+        : `<h2>Register your journey</h2>
+      <p>Thank you for being part of the FTG-SL community. It takes about 4 minutes.</p>`}
       <ol class="reg-steps" id="reg-steps"></ol>
-      <div class="autosave" id="autosave">${d ? `${I.save} Draft restored from this device` : "Your progress is saved automatically"}</div>
+      <div class="autosave" id="autosave">${editing ? "Nothing changes until you save" : d ? `${I.save} Draft restored from this device` : "Your progress is saved automatically"}</div>
+      ${editing ? "" : `<p class="reg-update-link">Already registered? <a href="#update">Update your details</a></p>`}
     </aside>
     <div class="reg-main">
       <div class="progress"><div id="prog"></div></div>
@@ -388,7 +407,7 @@ function renderStep() {
   $("#reg-steps").innerHTML = STEPS.map((s, i) => `<li data-i="${i}" class="${i < step ? "done" : i === step ? "current" : ""}"><span class="bullet">${i < step ? "✓" : i + 1}</span><span><strong>${s.t}</strong><small>${s.d}</small></span></li>`).join("");
   $("#prog").style.width = `${((step + 1) / STEPS.length) * 100}%`;
   $("#prev").style.visibility = step === 0 ? "hidden" : "visible";
-  $("#next").innerHTML = step === STEPS.length - 1 ? `Submit registration ${I.arrow}` : `Continue ${I.arrow}`;
+  $("#next").innerHTML = step === STEPS.length - 1 ? (editing ? `Save changes ${I.arrow}` : `Submit registration ${I.arrow}`) : `Continue ${I.arrow}`;
   $("#next").className = step === STEPS.length - 1 ? "btn btn-green" : "btn btn-primary";
   const pane = $("#pane");
   pane.innerHTML = `<div class="step-pane">${[stepAbout, stepStudies, stepNow, stepCommunity, stepReview][step]()}</div>`;
@@ -412,7 +431,9 @@ function stepAbout() {
   return `<h2 class="step-title">Let's start with you</h2><p class="step-desc">How should the foundation know and reach you?</p>
   <div class="fields">
     ${field("full_name", "Full name", input("full_name", f.full_name, 'autocomplete="name" placeholder="e.g. Aminata Kamara"'), { req: true, full: true, err: "Please enter your full name" })}
-    ${field("email", "Email address", input("email", f.email, 'type="email" autocomplete="email" placeholder="you@example.com"'), { req: true, err: "Please enter a valid email address" })}
+    ${editing
+      ? field("email", "Email address", input("email", f.email, 'type="email" readonly'), { req: true, hint: "Your email cannot be changed here. To change it, please contact FTG-SL." })
+      : field("email", "Email address", input("email", f.email, 'type="email" autocomplete="email" placeholder="you@example.com"'), { req: true, err: "Please enter a valid email address" })}
     ${field("phone", "Phone / WhatsApp", input("phone", f.phone, 'type="tel" autocomplete="tel" placeholder="+232 76 000 000"'), { hint: "Include the country code" })}
     <div class="field full" data-f="gender"><span class="label">Gender <span class="req">*</span></span>${choices("gender", [["Female", "Female"], ["Male", "Male"], ["Prefer not to say", "Prefer not to say"]], f.gender)}<span class="err">Please choose one</span></div>
     ${field("birth_year", "Year of birth", select("birth_year", f.birth_year, range(THIS_YEAR - 16, 1945)))}
@@ -647,6 +668,20 @@ async function submit() {
     organization: working || f.current_status === "studying" ? t(f.organization) : "", job_title: working ? t(f.job_title) : "", sector: working ? f.sector : "",
     linkedin: t(f.linkedin), support_areas: f.support_areas, story: t(f.story), consent: true,
   };
+  if (editing) {
+    const { email, code } = editing;
+    delete record.reference_code; delete record.email; delete record.consent;
+    try {
+      if (!(await store.updateMyRegistration(email, code, record))) throw new Error("not found");
+      editing = null;
+      showUpdated(code, record.full_name);
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false; btn.innerHTML = `Save changes ${I.arrow}`;
+      toast(/too_many/.test(e.message) ? "Too many attempts. Please wait an hour and try again." : "Could not save your changes. Please check your connection and try again.", "error");
+    }
+    return;
+  }
   try {
     if (!f.website) await store.submitGraduate(record); // honeypot: bots fill the hidden field
     localStorage.removeItem(DRAFT_KEY);
@@ -654,7 +689,8 @@ async function submit() {
   } catch (e) {
     console.error(e);
     btn.disabled = false; btn.innerHTML = `Submit registration ${I.arrow}`;
-    toast(e.code === "duplicate" ? "This email address is already registered. Contact us to update your record." : "Something went wrong. Please check your connection and try again.", "error");
+    if (e.code === "duplicate") { showAlreadyRegistered(record.email); return; }
+    toast("Something went wrong. Please check your connection and try again.", "error");
   }
 }
 
@@ -662,7 +698,7 @@ function showSuccess(ref, name) {
   view.innerHTML = demoBanner() + `<div class="wrap"><div class="success">
     <div class="check">${I.check}</div>
     <h1>Thank you, ${esc(name.split(" ")[0])}!</h1>
-    <p class="muted">Your journey has been added to the FTG-SL registry. Keep this reference code in case you need to update your details:</p>
+    <p class="muted">Your journey has been added to the FTG-SL registry. <b>Save this reference code</b> (take a screenshot). With it and your email you can update your details at any time under <a href="#update">Update my details</a>:</p>
     <div class="refcode">${esc(ref)}</div>
     <div class="hero-cta" style="justify-content:center">
       <a href="#community" class="btn btn-primary">See the community ${I.arrow}</a>
@@ -672,6 +708,68 @@ function showSuccess(ref, name) {
   </div></div>`;
   window.scrollTo({ top: 0 });
   confetti();
+}
+
+function showUpdated(code, name) {
+  view.innerHTML = demoBanner() + `<div class="wrap"><div class="success">
+    <div class="check">${I.check}</div>
+    <h1>Saved, ${esc(name.split(" ")[0])}!</h1>
+    <p class="muted">Your details have been updated. Your reference code stays the same:</p>
+    <div class="refcode">${esc(code.trim().toUpperCase())}</div>
+    <div class="hero-cta" style="justify-content:center">
+      <a href="#community" class="btn btn-primary">See the community ${I.arrow}</a>
+      <a href="#home" class="btn btn-ghost">Back to home</a>
+    </div>
+  </div></div>`;
+  window.scrollTo({ top: 0 });
+  confetti();
+}
+
+function showAlreadyRegistered(email) {
+  view.innerHTML = demoBanner() + `<div class="wrap"><div class="success">
+    <h1>You are already registered</h1>
+    <p class="muted">The email <b>${esc(email)}</b> is already in the FTG-SL registry, so you don't need to register again. To change your details, use your email and the reference code you received when you registered.</p>
+    <div class="hero-cta" style="justify-content:center">
+      <a href="#update" class="btn btn-primary">Update my details ${I.arrow}</a>
+      <a href="#home" class="btn btn-ghost">Back to home</a>
+    </div>
+  </div></div>`;
+  window.scrollTo({ top: 0 });
+}
+
+/* ═══════════════════════ Update my details ═══════════════════════ */
+function viewUpdate(el) {
+  el.innerHTML = `<div class="wrap"><div class="login-card">
+    <img src="assets/emblem.png" alt="" />
+    <h1>Update my details</h1>
+    <p class="muted">Already registered? Enter the email you registered with and your reference code (it looks like <b>FTG-AB12CD</b>).</p>
+    <form id="lookup" novalidate>
+      <div class="field"><label for="u-email">Email address</label><input class="input" id="u-email" type="email" required autocomplete="email" placeholder="you@example.com"/></div>
+      <div class="field"><label for="u-code">Reference code</label><input class="input" id="u-code" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FTG-XXXXXX" style="text-transform:uppercase;letter-spacing:.08em"/></div>
+      <button class="btn btn-primary" type="submit">Open my registration ${I.arrow}</button>
+    </form>
+    <p class="muted" style="font-size:.88rem;margin-top:22px">Lost your reference code? Contact the FTG-SL team and give your full name and email. An administrator can look it up for you.</p>
+    <p class="muted" style="font-size:.88rem">Not registered yet? <a href="#register">Register here</a></p>
+  </div></div>`;
+  $("#lookup").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $("#u-email").value.trim(), code = $("#u-code").value.trim().toUpperCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("Please enter a valid email address.", "error");
+    if (code.length < 6) return toast("Please enter your reference code, e.g. FTG-AB12CD.", "error");
+    const b = e.target.querySelector("button"); b.disabled = true; b.innerHTML = "Checking…";
+    try {
+      const rec = await store.getMyRegistration(email, code);
+      if (!rec) { toast("We couldn't find a registration with this email and reference code. Please check both.", "error"); b.disabled = false; b.innerHTML = `Open my registration ${I.arrow}`; return; }
+      editing = { email, code };
+      viewRegister(el, rec);
+      reveal(el);
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      console.error(err);
+      toast(/too_many/.test(err.message) ? "Too many attempts. Please wait an hour and try again." : "Something went wrong. Please check your connection and try again.", "error");
+      b.disabled = false; b.innerHTML = `Open my registration ${I.arrow}`;
+    }
+  };
 }
 
 /* ═══════════════════════ Admin ═══════════════════════ */
@@ -796,7 +894,7 @@ function openDrawer(r, el) {
     <button class="icon-btn close" id="dc" aria-label="Close">${I.x}</button>
     <span class="av" style="background:${colorFor(r.full_name)};width:64px;height:64px;font-size:1.2rem">${esc(initials(r.full_name))}</span>
     <h2>${esc(r.full_name)}</h2>
-    <div class="muted" style="font-size:.9rem">Ref <b>${esc(r.reference_code)}</b> · registered ${fmtDate(r.created_at)}</div>
+    <div class="muted" style="font-size:.9rem">Ref <b>${esc(r.reference_code)}</b> · registered ${fmtDate(r.created_at)}${r.updated_at ? ` · updated by the graduate ${fmtDate(r.updated_at)}` : ""}</div>
     <section><h4>Contact</h4>${kv([
       ["Email", `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`], ["Phone", r.phone ? `<a href="https://wa.me/${esc(String(r.phone).replace(/\D/g, ""))}" target="_blank" rel="noopener">${esc(r.phone)}</a>` : ""],
       ["Gender", esc(r.gender)], ["Born", esc(r.birth_year)], ["Home district", esc(r.home_district)], ["Turkish level", esc(r.turkish_level)]])}</section>

@@ -47,7 +47,7 @@ The admin passcode in demo mode is `ftg-admin`; change it in `js/config.js`.
 
 ### 1. Create the database (Supabase)
 1. Create a free account at https://supabase.com and create a **New project**.
-2. Open **SQL Editor → New query**, paste the whole of `supabase/schema.sql`, and click **Run**.
+2. Open **SQL Editor → New query**, paste the whole of `supabase/schema.sql`, and click **Run**. Then do the same with `supabase/self-update.sql`.
 3. Go to **Project Settings → API** and copy the **Project URL** and the **anon / publishable key**.
 
 ### 2. Connect the website
@@ -99,6 +99,7 @@ js/config.js        your settings ← edit this
 build.mjs           converts and bundles the site into dist/ (npm run build)
 netlify.toml        Netlify settings: runs the build, publishes dist/
 supabase/schema.sql database tables, security rules, statistics function
+supabase/self-update.sql  "Update my details" page: graduates edit their own record with email + reference code (max 10 wrong tries per email per hour)
 assets/             logo and icons
 ```
 
