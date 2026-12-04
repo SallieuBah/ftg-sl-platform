@@ -84,7 +84,7 @@ top as (
   -- helper rows: (kind, label, people)
   select 'city' kind, st->>'city' label, count(distinct id) c from s where coalesce(st->>'city','') <> '' group by 2
   union all
-  select 'uni', st->>'university', count(distinct id) from s where coalesce(st->>'university','') <> '' group by 2
+  select 'uni', st->>'university', count(distinct id) from s where coalesce(st->>'university','') <> '' and coalesce(st->>'level','') <> 'highschool' group by 2
   union all
   select 'year', st->>'end_year', count(distinct id) from s where st->>'status' = 'graduated' and coalesce(st->>'end_year','') <> '' group by 2
   union all
@@ -104,7 +104,7 @@ select jsonb_build_object(
   'graduated',    (select count(distinct id) from s where st->>'status' = 'graduated'),
   'studying',     (select count(distinct id) from s where st->>'status' = 'studying'),
   'discontinued', (select count(distinct id) from s where st->>'status' = 'discontinued'),
-  'universities', (select count(distinct st->>'university') from s),
+  'universities', (select count(distinct st->>'university') from s where coalesce(st->>'level','') <> 'highschool'),
   'cities',       (select count(distinct st->>'city') from s),
   'countries',    (select count(distinct current_country) from g where coalesce(current_country,'') <> ''),
   'byCity',       coalesce((select jsonb_agg(jsonb_build_object('label',label,'count',c) order by c desc, label) from ranked where kind='city'    and rn <= 12), '[]'),

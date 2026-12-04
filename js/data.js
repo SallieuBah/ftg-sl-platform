@@ -213,6 +213,7 @@ export const SL_DISTRICTS = [
 ];
 
 export const LEVELS = [
+  ["highschool", "High school (Lise)"],
   ["turkish", "Turkish language (TÖMER)"],
   ["foundation", "Foundation / Preparatory"],
   ["associate", "Associate degree (Ön Lisans)"],
@@ -222,6 +223,13 @@ export const LEVELS = [
   ["medicine", "Medicine / Dentistry / Pharmacy"],
   ["exchange", "Exchange / Short programme"],
 ];
+
+// Types of Turkish high schools (used when the level is "highschool").
+export const HIGH_SCHOOL_TYPES = [
+  "Anadolu İmam Hatip Lisesi", "Anadolu Lisesi", "Fen Lisesi", "Sosyal Bilimler Lisesi",
+  "Mesleki ve Teknik Anadolu Lisesi", "Özel Lise (Private)", "Uluslararası / Kolej (International)", "Other",
+];
+export const isHighSchool = (s) => s && s.level === "highschool";
 
 export const STUDY_STATUS = [
   ["graduated", "Graduated", "I completed this programme"],

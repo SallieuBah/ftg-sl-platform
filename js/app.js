@@ -2,8 +2,11 @@ import "./polyfills.js";
 import { CONFIG } from "./config.js";
 import {
   UNIVERSITIES, TURKISH_CITIES, COUNTRIES, SL_DISTRICTS, LEVELS, STUDY_STATUS, FUNDING, STOP_REASONS,
-  CURRENT_STATUS, SECTORS, TURKISH_LEVELS, SUPPORT_AREAS, labelOf,
+  CURRENT_STATUS, SECTORS, TURKISH_LEVELS, SUPPORT_AREAS, HIGH_SCHOOL_TYPES, isHighSchool, labelOf,
 } from "./data.js";
+
+// "Bachelor's (Lisans) · Civil Engineering" — leaves out an empty field/type.
+const progTitle = (s) => [labelOf(LEVELS, s.level), s.field].filter(Boolean).join(" · ");
 import * as store from "./store.js";
 
 /* ═══════════════════════ Utilities ═══════════════════════ */
@@ -275,7 +278,7 @@ function viewCommunity(el) {
     <div class="grid-2">
       <div class="card reveal span-2"><h3><span class="ic blue" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center">${I.cap}</span>Graduates by year</h3><p class="sub">Number of members graduating each year (hover a bar)</p>${columns(s.byYear)}</div>
       <div class="card reveal"><h3>Top Turkish cities</h3><p class="sub">Where members studied</p>${bars(s.byCity)}</div>
-      <div class="card reveal"><h3>Top universities</h3><p class="sub">Members per university</p>${bars(s.byUniversity, { cls: "green" })}</div>
+      <div class="card reveal"><h3>Top universities</h3><p class="sub">Members per university (high schools not included)</p>${bars(s.byUniversity, { cls: "green" })}</div>
       <div class="card reveal"><h3>What members do today</h3><p class="sub">Current occupation</p>${donut(s.byOccupation.map((d) => ({ label: labelOf(CURRENT_STATUS, d.label), value: d.count, color: occColors[d.label] || "#9aa5bd" })), "members")}</div>
       <div class="card reveal"><h3>Study outcomes</h3><p class="sub">Members with at least one programme in each state</p>${donut([
         { label: "Graduated", value: s.graduated, color: "#4caa48" }, { label: "Still studying", value: s.studying, color: "#2a54a5" }, { label: "Discontinued", value: s.discontinued, color: "#d8394f" },
@@ -433,14 +436,19 @@ function studyCard(s, i) {
   else if (s.status === "transferred") cond = `<div class="cond transferred">
       ${field(k("end_year"), "Year you transferred", select(k("end_year"), s.end_year, range(THIS_YEAR, 1975)))}
       <div class="field"><span class="label">&nbsp;</span><span class="hint" style="padding-top:12px">Tip: add your new programme below as another entry.</span></div></div>`;
+  const hs = isHighSchool(s);
   return `<div class="study-card" data-i="${i}">
     <div class="head"><h4><span class="tag">#${i + 1}</span>${i === 0 ? "Your programme in Türkiye" : "Another programme"}</h4>
       ${form.studies.length > 1 ? `<button type="button" class="icon-btn" data-remove="${i}" aria-label="Remove programme">${I.trash}</button>` : ""}</div>
     <div class="fields">
-      ${field(k("university"), "University", `<div class="combo">${input(k("university"), s.university, 'autocomplete="off" placeholder="Start typing, e.g. Ankara, Marmara, METU…" role="combobox" aria-autocomplete="list"')}<div class="combo-list" role="listbox"></div></div>`, { req: true, full: true })}
+      ${field(k("level"), "Level of study", select(k("level"), s.level, LEVELS), { req: true, full: true })}
+      ${hs
+        ? field(k("university"), "School name", input(k("university"), s.university, 'autocomplete="off" placeholder="e.g. Kayseri Anadolu İmam Hatip Lisesi"'), { req: true, full: true, err: "Please enter the name of your school" })
+        : field(k("university"), "University", `<div class="combo">${input(k("university"), s.university, 'autocomplete="off" placeholder="Start typing, e.g. Ankara, Marmara, METU…" role="combobox" aria-autocomplete="list"')}<div class="combo-list" role="listbox"></div></div>`, { req: true, full: true })}
       ${field(k("city"), "City", select(k("city"), s.city, TURKISH_CITIES), { req: true })}
-      ${field(k("level"), "Level of study", select(k("level"), s.level, LEVELS), { req: true })}
-      ${field(k("field"), "Field / Department", input(k("field"), s.field, 'placeholder="e.g. Civil Engineering"'), { req: true })}
+      ${hs
+        ? field(k("field"), "Type of high school", select(k("field"), s.field, HIGH_SCHOOL_TYPES), { hint: "Optional" })
+        : field(k("field"), "Field / Department", input(k("field"), s.field, 'placeholder="e.g. Civil Engineering"'), { req: true })}
       ${field(k("start_year"), "Year you started", select(k("start_year"), s.start_year, range(THIS_YEAR, 1975)), { req: true })}
       ${field(k("scholarship"), "Funding", select(k("scholarship"), s.scholarship, FUNDING))}
       ${field(k("language"), "Language of instruction", select(k("language"), s.language, ["Turkish", "English", "Arabic", "Mixed", "Other"]))}
@@ -450,9 +458,9 @@ function studyCard(s, i) {
     </div></div>`;
 }
 function stepStudies() {
-  return `<h2 class="step-title">Your studies in Türkiye</h2><p class="step-desc">Add each programme separately, for example your Bachelor's and your Master's.</p>
+  return `<h2 class="step-title">Your studies in Türkiye</h2><p class="step-desc">Add each school or programme separately, for example your high school (lise), then your Bachelor's and your Master's.</p>
     <div id="studies">${form.studies.map(studyCard).join("")}</div>
-    ${form.studies.length < 6 ? `<button type="button" class="add-study" id="add-study">${I.plus} Add another programme</button>` : ""}
+    ${form.studies.length < 6 ? `<button type="button" class="add-study" id="add-study">${I.plus} Add another school or programme</button>` : ""}
     <div class="fields" style="margin-top:24px">${field("turkish_level", "Your Turkish language level", select("turkish_level", form.turkish_level, TURKISH_LEVELS))}</div>`;
 }
 
@@ -492,7 +500,7 @@ function stepReview() {
   const sec = (title, i, body) => `<div class="review-sec"><h4>${title}<button type="button" data-goto="${i}">Edit</button></h4>${body}</div>`;
   return `<h2 class="step-title">Review & submit</h2><p class="step-desc">Please check everything looks right.</p>
   ${sec("About you", 0, kv([["Name", f.full_name], ["Email", f.email], ["Phone", f.phone], ["Gender", f.gender], ["Born", f.birth_year], ["Home district", f.home_district]]))}
-  ${sec("Studies in Türkiye", 1, `<div class="timeline">${f.studies.map((s) => `<div class="tl-item ${s.status}"><b>${esc(labelOf(LEVELS, s.level))} · ${esc(s.field)}</b>
+  ${sec("Studies in Türkiye", 1, `<div class="timeline">${f.studies.map((s) => `<div class="tl-item ${s.status}"><b>${esc(progTitle(s))}</b>
       <span>${esc(s.university)}, ${esc(s.city)} · ${esc(s.start_year)}–${esc(s.end_year || "…")}</span> <span class="badge ${s.status}">${esc(labelOf(STUDY_STATUS, s.status))}</span>
       ${s.stop_reason ? `<span> · ${esc(s.stop_reason)}</span>` : ""}</div>`).join("")}</div>
       ${f.turkish_level ? `<p class="muted" style="margin:14px 0 0;font-size:.9rem">Turkish level: ${esc(f.turkish_level)}</p>` : ""}`)}
@@ -515,8 +523,13 @@ function bindPane(pane) {
       setPath(t.dataset.k, t.type === "checkbox" ? t.checked : t.value);
       t.closest(".field")?.classList.remove("invalid");
       // structural changes → re-render this step
-      if (e.type === "change" && (/\.status$/.test(t.dataset.k) || t.dataset.k === "current_status")) {
+      if (e.type === "change" && (/\.(status|level)$/.test(t.dataset.k) || t.dataset.k === "current_status")) {
         if (/\.status$/.test(t.dataset.k)) { const s = form.studies[parseInt(t.dataset.k.slice(1), 10)]; s.end_year = ""; s.stop_reason = ""; }
+        if (/\.level$/.test(t.dataset.k)) {
+          // "field" means a department for universities but a school type for high schools
+          const s = form.studies[parseInt(t.dataset.k.slice(1), 10)];
+          if ((t.value === "highschool") !== HIGH_SCHOOL_TYPES.includes(s.field)) s.field = "";
+        }
         const y = scrollY; renderStep(); scrollTo({ top: y });
       }
     }
@@ -589,7 +602,8 @@ function validate(i) {
   }
   if (i === 1) f.studies.forEach((s, n) => {
     const k = (x) => `s${n}.${x}`;
-    ["university", "city", "level", "field", "start_year", "status"].forEach((x) => req(k(x), s[x]));
+    ["university", "city", "level", "start_year", "status"].forEach((x) => req(k(x), s[x]));
+    if (!isHighSchool(s)) req(k("field"), s.field);
     if (s.status === "graduated" || s.status === "discontinued") {
       if (!s.end_year || (s.start_year && Number(s.end_year) < Number(s.start_year))) errs.push(k("end_year"));
     }
@@ -716,7 +730,7 @@ async function renderDashboard(el) {
     </div>
     <div class="table-wrap"><table>
       <thead><tr>
-        <th data-sort="full_name">Graduate</th><th data-sort="uni">University (latest)</th><th data-sort="status">Status</th>
+        <th data-sort="full_name">Graduate</th><th data-sort="uni">School / University (latest)</th><th data-sort="status">Status</th>
         <th data-sort="year" class="hide-sm">Year</th><th data-sort="country" class="hide-sm">Now</th><th data-sort="created_at" class="hide-sm">Registered</th>
       </tr></thead><tbody id="tbody"></tbody></table></div>
     <div class="pager" id="pager"></div>
@@ -787,7 +801,7 @@ function openDrawer(r, el) {
       ["Email", `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`], ["Phone", r.phone ? `<a href="https://wa.me/${esc(String(r.phone).replace(/\D/g, ""))}" target="_blank" rel="noopener">${esc(r.phone)}</a>` : ""],
       ["Gender", esc(r.gender)], ["Born", esc(r.birth_year)], ["Home district", esc(r.home_district)], ["Turkish level", esc(r.turkish_level)]])}</section>
     <section><h4>Studies in Türkiye</h4><div class="timeline">${(r.studies || []).map((s) => `<div class="tl-item ${esc(s.status)}">
-      <b>${esc(labelOf(LEVELS, s.level))} · ${esc(s.field)}</b><span>${esc(s.university)}, ${esc(s.city)}</span><br/>
+      <b>${esc(progTitle(s))}</b><span>${esc(s.university)}, ${esc(s.city)}</span><br/>
       <span>${esc(s.start_year)} – ${esc(s.end_year || "…")} · ${esc(s.scholarship || "")} ${s.language ? "· " + esc(s.language) : ""}</span>
       <div style="margin-top:4px"><span class="badge ${esc(s.status)}">${esc(labelOf(STUDY_STATUS, s.status))}</span> ${s.stop_reason ? `<span class="muted" style="font-size:.85rem">${esc(s.stop_reason)}</span>` : ""}</div></div>`).join("")}</div></section>
     <section><h4>Now</h4>${kv([

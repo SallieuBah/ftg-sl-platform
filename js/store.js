@@ -99,6 +99,7 @@ function uniqueBy(rows, fn) {
 
 export function computeStats(rows) {
   const studies = rows.flatMap((r) => r.studies || []);
+  const uniStudies = studies.filter((s) => s.level !== "highschool");
   const has = (r, s) => (r.studies || []).some((x) => x.status === s);
   const yearCounts = countBy(uniqueBy(rows, (r) => (r.studies || []).filter((s) => s.status === "graduated").map((s) => s.end_year)), (x) => x, 100)
     .sort((a, b) => Number(a.label) - Number(b.label));
@@ -107,11 +108,11 @@ export function computeStats(rows) {
     graduated: rows.filter((r) => has(r, "graduated")).length,
     studying: rows.filter((r) => has(r, "studying")).length,
     discontinued: rows.filter((r) => has(r, "discontinued")).length,
-    universities: new Set(studies.map((s) => s.university)).size,
+    universities: new Set(uniStudies.map((s) => s.university)).size,
     cities: new Set(studies.map((s) => s.city)).size,
     countries: new Set(rows.map((r) => r.current_country).filter(Boolean)).size,
     byCity: countBy(uniqueBy(rows, (r) => (r.studies || []).map((s) => s.city)), (x) => x, 12),
-    byUniversity: countBy(uniqueBy(rows, (r) => (r.studies || []).map((s) => s.university)), (x) => x, 10),
+    byUniversity: countBy(uniqueBy(rows, (r) => (r.studies || []).filter((s) => s.level !== "highschool").map((s) => s.university)), (x) => x, 10),
     byYear: yearCounts,
     byCountry: countBy(rows, (r) => r.current_country, 10),
     byOccupation: countBy(rows, (r) => r.current_status, 10),
