@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <script>
+    // Backup for the netlify.toml rule: the main domain shows the "coming soon" page, not the registry.
+    if (/^(www\.)?ftgsl\.org$/i.test(location.hostname) && !(location.hash && location.hash.length > 1)) location.replace("https://ftgsl.org/coming-soon/");
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>FTG-SL · Foundation of Türkiye Graduates – Sierra Leone</title>
   <meta name="description" content="The official registry of Sierra Leoneans who studied in Türkiye. Register your journey and join the FTG-SL community." />

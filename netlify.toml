@@ -24,3 +24,29 @@
   for = "/js/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# ── Main domain (ftgsl.org) ──────────────────────────────────────────────
+# Until the foundation's main website is ready, ftgsl.org shows a
+# "coming soon" page that points people to this registry. When the main
+# website launches, move ftgsl.org + www.ftgsl.org to that Netlify site;
+# these rules then simply stop matching.
+[[redirects]]
+  from = "https://www.ftgsl.org/*"
+  to = "https://ftgsl.org/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://ftgsl.org/"
+  to = "/coming-soon/index.html"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://ftgsl.org/index.html"
+  to = "/coming-soon/index.html"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/coming-soon/*"
+  [headers.values]
+    Cache-Control = "no-cache"

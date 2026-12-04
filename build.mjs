@@ -35,4 +35,5 @@ await build({
 
 cpSync("index.html", "dist/index.html");
 cpSync("assets", "dist/assets", { recursive: true });
+cpSync("coming-soon", "dist/coming-soon", { recursive: true }); // shown on ftgsl.org, see netlify.toml
 console.log("Built site in dist/");

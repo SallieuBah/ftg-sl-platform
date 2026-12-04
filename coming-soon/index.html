@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!--
+  Temporary page for the main domain ftgsl.org until the foundation's main
+  website is ready. netlify.toml shows it on https://ftgsl.org/ (and sends
+  www.ftgsl.org there). When the main website launches, move ftgsl.org and
+  www.ftgsl.org to that Netlify site and this page stops being used.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FTG-SL · Foundation of Türkiye Graduates – Sierra Leone · New website coming soon</title>
+  <meta name="description" content="The Foundation of Türkiye Graduates – Sierra Leone. Our new website is coming soon. Studied in Türkiye? Register now on the FTG-SL Graduate Registry." />
+  <meta name="theme-color" content="#1f3f82" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png" />
+  <link rel="canonical" href="https://ftgsl.org/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FTG-SL" />
+  <meta property="og:url" content="https://ftgsl.org/" />
+  <meta property="og:title" content="FTG-SL · Our new website is coming soon" />
+  <meta property="og:description" content="Foundation of Türkiye Graduates – Sierra Leone. Studied in Türkiye? Register now at alumni.ftgsl.org." />
+  <meta property="og:image" content="https://ftgsl.org/assets/og-coming-soon.png" />
+  <meta property="og:image:secure_url" content="https://ftgsl.org/assets/og-coming-soon.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="FTG-SL logo with the words: new website coming soon" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FTG-SL · Our new website is coming soon" />
+  <meta name="twitter:description" content="Studied in Türkiye? Register now at alumni.ftgsl.org." />
+  <meta name="twitter:image" content="https://ftgsl.org/assets/og-coming-soon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    // Old links like ftgsl.org/#register belong to the graduate registry.
+    if (location.hash && location.hash.length > 1) location.replace("https://alumni.ftgsl.org/" + location.hash);
+  </script>
+  <style>
+    :root { --navy: #1f3f82; --navy-d: #142a5c; --red: #d8394f; --green: #4caa48; --ink: #0f1b33; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #fff; background: var(--navy-d);
+      background: radial-gradient(1200px 700px at 15% -10%, #2c56a8 0%, rgba(44,86,168,0) 60%),
+                  radial-gradient(900px 600px at 110% 110%, rgba(216,57,79,.35) 0%, rgba(216,57,79,0) 60%),
+                  linear-gradient(160deg, #1f3f82 0%, #142a5c 100%);
+      min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .orb { position: fixed; border-radius: 50%; filter: blur(60px); opacity: .35; pointer-events: none; z-index: 0; }
+    .orb.a { width: 340px; height: 340px; background: var(--green); top: 8%; right: -120px; animation: float 14s ease-in-out infinite; }
+    .orb.b { width: 260px; height: 260px; background: var(--red); bottom: -80px; left: -80px; animation: float 18s ease-in-out infinite reverse; }
+    @keyframes float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-30px, 40px); } }
+    main { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 22px 24px; }
+    .card { width: 100%; max-width: 760px; text-align: center; animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    .logo { width: 132px; height: 132px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 0 8px rgba(255,255,255,.08), 0 20px 50px rgba(0,0,0,.35); }
+    .logo img { width: 104px; height: auto; }
+    .badge { display: inline-block; margin: 28px 0 8px; padding: 8px 16px; border-radius: 999px; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+             background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); }
+    .badge i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: 1px; animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(76,170,72,.7); } 100% { box-shadow: 0 0 0 10px rgba(76,170,72,0); } }
+    h1 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700; font-size: 2.6rem; font-size: clamp(2.4rem, 7vw, 3.7rem); line-height: 1.04; margin: 14px 0 6px; letter-spacing: -.01em; }
+    .org { font-size: 1.02rem; font-weight: 600; color: rgba(255,255,255,.86); margin: 0 0 22px; }
+    .flag { display: inline-block; width: 46px; height: 4px; border-radius: 4px; margin: 0 auto 22px;
+            background: linear-gradient(90deg, var(--green) 0 33%, #fff 33% 66%, #3a7bd5 66%); }
+    p.lead { font-size: 1.08rem; line-height: 1.65; color: rgba(255,255,255,.82); max-width: 560px; margin: 0 auto 30px; }
+    .panel { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-radius: 22px; padding: 26px 22px; margin: 0 auto; max-width: 560px;
+             -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .panel h2 { font-size: 1.18rem; margin: 0 0 6px; }
+    .panel p { margin: 0 0 18px; color: rgba(255,255,255,.78); line-height: 1.55; font-size: .98rem; }
+    .btn { display: inline-block; text-decoration: none; font-weight: 700; border-radius: 999px; padding: 15px 28px; font-size: 1rem; transition: transform .15s, box-shadow .15s; }
+    .btn.primary { background: var(--red); color: #fff; box-shadow: 0 10px 26px rgba(216,57,79,.45); }
+    .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(216,57,79,.55); }
+    .btn.ghost { color: #fff; border: 1px solid rgba(255,255,255,.35); margin-left: 8px; }
+    .btn.ghost:hover { background: rgba(255,255,255,.1); }
+    .count { margin: 18px 0 0; font-size: .92rem; color: rgba(255,255,255,.75); display: none; }
+    .count b { color: #fff; font-size: 1.05rem; }
+    .levels { margin: 16px 0 0; font-size: .82rem; color: rgba(255,255,255,.6); }
+    footer { position: relative; z-index: 1; text-align: center; padding: 22px; font-size: .82rem; color: rgba(255,255,255,.55); }
+    footer a { color: rgba(255,255,255,.85); }
+    @media (max-width: 520px) {
+      .btn { display: block; margin: 0 0 10px; }
+      .btn.ghost { margin-left: 0; }
+      .logo { width: 112px; height: 112px; } .logo img { width: 88px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .orb, .card, .badge i { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="orb a"></div><div class="orb b"></div>
+  <main>
+    <div class="card">
+      <span class="logo"><img src="/assets/logo.png" alt="FTG-SL logo" width="104" height="108" /></span>
+      <div><span class="badge"><i></i>New website coming soon</span></div>
+      <h1>Something great is on the way</h1>
+      <p class="org">Foundation of Türkiye Graduates – Sierra Leone</p>
+      <div class="flag" aria-hidden="true"></div>
+      <p class="lead">We are building a new home for our foundation: news, events, opportunities and stories from Sierra Leoneans who studied in Türkiye. It will open here very soon.</p>
+      <div class="panel">
+        <h2>Studied in Türkiye? Don't wait.</h2>
+        <p>Our Graduate Registry is already open. Add your journey in about 4 minutes and be part of the FTG-SL community from day one.</p>
+        <a class="btn primary" href="https://alumni.ftgsl.org/#register">Register as a graduate →</a><a class="btn ghost" href="https://alumni.ftgsl.org/">Visit the registry</a>
+        <p class="count" id="count"><b id="num">0</b> graduates have registered so far</p>
+        <p class="levels">High school (Lise) · University · Master's · PhD · Graduated, still studying or left early</p>
+      </div>
+    </div>
+  </main>
+  <footer>© <span id="yr">2026</span> FTG-SL · Foundation of Türkiye Graduates – Sierra Leone · <a href="https://alumni.ftgsl.org/">alumni.ftgsl.org</a></footer>
+  <script>
+    (function () {
+      document.getElementById("yr").innerHTML = new Date().getFullYear();
+      // Live member count from the registry (anonymous totals only). Shown once it is worth showing.
+      if (!window.fetch) return;
+      fetch("https://pqcbmvwieqxbklhoqket.supabase.co/rest/v1/rpc/public_stats", {
+        method: "POST",
+        headers: { "apikey": "sb_publishable_UJX73DDqb8DXj5loEwuTJw_wKla-T0x", "Content-Type": "application/json" },
+        body: "{}"
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+        var n = s && s.total;
+        if (!n || n < 20) return;
+        var el = document.getElementById("num"), box = document.getElementById("count"), i = 0, step = Math.max(1, Math.round(n / 40));
+        box.style.display = "block";
+        var t = setInterval(function () { i = Math.min(n, i + step); el.innerHTML = i.toLocaleString(); if (i >= n) clearInterval(t); }, 30);
+      })["catch"](function () {});
+    })();
+  </script>
+</body>
+</html>

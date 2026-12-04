@@ -43,6 +43,9 @@ jobs:
           done
           echo "== Page title and login check"
           curl -sSL --max-time 30 "https://$DOMAIN/" | grep -oE "<title>[^<]*</title>|password|Log in|netlify-identity|Visitor access" | sort | uniq -c | head
+          echo "== ftgsl.org should show the coming-soon page"
+          curl -sSL --max-time 30 "https://ftgsl.org/" | grep -o "<title>[^<]*</title>" || echo "  !! no title"
+          curl -sSL --max-time 30 -o /dev/null -w "  www -> %{url_effective}\n" "https://www.ftgsl.org/"
           echo "== Database answers"
           curl -sS -o /dev/null -w "  public_stats status=%{http_code}\n" -X POST "$SUPABASE_URL/rest/v1/rpc/public_stats" \
             -H "apikey: sb_publishable_UJX73DDqb8DXj5loEwuTJw_wKla-T0x" -H "Content-Type: application/json" -d '{}'
