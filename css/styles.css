@@ -58,6 +58,10 @@ main { min-height: 70vh; outline: none; }
 .links a:not(.btn):hover { background: var(--blue-50); color: var(--navy); }
 .links a.active:not(.btn) { color: var(--navy); background: var(--blue-50); }
 .links .btn { margin-left: 8px; }
+/* "Main website · Soon" link to ftgsl.org */
+.links a.main-site:not(.btn) { color: var(--navy); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--line); }
+.links a.main-site:not(.btn):hover { box-shadow: inset 0 0 0 1.5px var(--blue); }
+em.soon { font-style: normal; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--red); border-radius: 999px; padding: 3px 8px; margin-left: 6px; vertical-align: 2px; }
 .burger { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; padding: 10px; }
 .burger span { display: block; height: 2px; background: var(--ink); margin: 5px 0; border-radius: 2px; transition: transform .3s, opacity .3s; }
 .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
