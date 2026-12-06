@@ -10,6 +10,15 @@
   <title>FTG-SL · Foundation of Türkiye Graduates in Sierra Leone</title>
   <meta name="description" content="The official registry of Sierra Leoneans who studied in Türkiye. Register your journey and join the FTG-SL community." />
   <meta name="theme-color" content="#24478f" />
+  <script>
+    // Light or dark mode, set before the page is drawn so it never flashes white.
+    // The visitor's own choice wins; otherwise follow the phone/computer setting.
+    (function () {
+      var t; try { t = localStorage.getItem("ftg.theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="canonical" href="https://alumni.ftgsl.org/" />
   <link rel="apple-touch-icon" href="assets/favicon.png" />
@@ -54,6 +63,10 @@
         <a href="#admin" data-route="admin">Admin</a>
         <a href="#register" class="btn btn-primary btn-sm" data-route="register">Register now</a>
       </nav>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+      </button>
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </header>
@@ -129,6 +142,44 @@
         if (e && e.filename && /app\.js/.test(e.filename)) fail("Your browser is too old for this page.");
       });
       setTimeout(function () { fail("The page took too long to load. Your connection may be slow, or your browser may be too old."); }, 20000);
+    })();
+  </script>
+  <script>
+    // Light / dark mode switch (plain JavaScript so it works on every browser).
+    (function () {
+      var root = document.documentElement, btn = document.getElementById("theme-toggle");
+      var meta = document.querySelector('meta[name="theme-color"]');
+      var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+      function saved() { try { return localStorage.getItem("ftg.theme"); } catch (e) { return null; } }
+      function apply(t) {
+        root.setAttribute("data-theme", t);
+        var next = t === "dark" ? "light" : "dark", label = "Switch to " + next + " mode";
+        btn.setAttribute("aria-label", label); btn.title = label;
+        if (meta) meta.setAttribute("content", t === "dark" ? "#0b1120" : "#24478f");
+      }
+      apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+      btn.addEventListener("click", function (e) {
+        var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try { localStorage.setItem("ftg.theme", t); } catch (err) {}
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (document.startViewTransition && !reduce) {
+          // A circle of the new colours grows out of the button.
+          var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          var end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          document.startViewTransition(function () { apply(t); }).ready.then(function () {
+            root.animate({ clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + end + "px at " + x + "px " + y + "px)"] },
+              { duration: 650, easing: "cubic-bezier(.2,.8,.2,1)", pseudoElement: "::view-transition-new(root)" });
+          })["catch"](function () {});
+        } else {
+          root.classList.add("theme-fade"); apply(t);
+          setTimeout(function () { root.classList.remove("theme-fade"); }, 450);
+        }
+      });
+      // Follow the device setting while the visitor has not chosen.
+      if (mq) {
+        var onChange = function (ev) { var s = saved(); if (s !== "dark" && s !== "light") apply(ev.matches ? "dark" : "light"); };
+        if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
+      }
     })();
   </script>
   <script src="js/app.js" defer></script>

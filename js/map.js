@@ -39,7 +39,8 @@ export function mergeCountries(list) {
 let mapData = null;
 const loadMap = () => (mapData ||= fetch("assets/world-map.json").then((r) => { if (!r.ok) throw new Error("map " + r.status); return r.json(); }));
 
-const SHADES = ["#d6e2f6", "#a8c0ea", "#7096d8", "#3e69be", "#1f3f82"];
+// Five shades, lightest to strongest. The colours live in css/styles.css (--map-s0 … --map-s4) so they follow light/dark mode.
+const SHADES = 5;
 
 export async function renderWorldMap(card, rawList) {
   card.innerHTML = `<div class="map-head"><div><h3>Where our members are today</h3><p class="sub">Current country of residence · tap a country or a bubble</p></div></div><div class="skel" style="height:340px;border-radius:18px"></div>`;
@@ -50,7 +51,7 @@ export async function renderWorldMap(card, rawList) {
   const counts = new Map(list.map((d) => [d.label, d.count]));
   const total = list.reduce((a, d) => a + d.count, 0) || 1;
   const max = list[0]?.count || 1;
-  const shade = (c) => SHADES[Math.min(SHADES.length - 1, Math.floor((Math.log(c) / Math.log(max + 1)) * SHADES.length))];
+  const shade = (c) => "s" + Math.min(SHADES - 1, Math.floor((Math.log(c) / Math.log(max + 1)) * SHADES));
   const onMap = list.filter((d) => M.centres[d.label]);
   const pct = (c) => Math.round((c / total) * 100);
   const regions = { World: [0, 0, M.w, M.h], ...M.regions };
@@ -64,12 +65,12 @@ export async function renderWorldMap(card, rawList) {
     <div class="map-layout">
       <div class="map-stage">
         <svg class="world" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="World map of where FTG-SL members live">
-          <g class="lands">${M.countries.map((c) => { const n = counts.get(c.n); return `<path d="${c.d}" data-n="${esc(c.n)}" class="${n ? "has" : ""}" style="${n ? `fill:${shade(n)}` : ""}"/>`; }).join("")}</g>
+          <g class="lands">${M.countries.map((c) => { const n = counts.get(c.n); return `<path d="${c.d}" data-n="${esc(c.n)}" class="${n ? `has ${shade(n)}` : ""}"/>`; }).join("")}</g>
           <g class="bubbles">${onMap.map((d) => { const [x, y] = M.centres[d.label]; const top = d === list[0];
             return `<g class="bubble ${top ? "top" : ""}" data-n="${esc(d.label)}" transform="translate(${x} ${y})">${top ? `<circle class="ring" r="1"/>` : ""}<circle class="dot" r="1"/><text dy=".35em">${d.count}</text></g>`; }).join("")}</g>
         </svg>
         <div class="map-tip" role="status"></div>
-        <div class="map-legend"><span>Fewer</span>${SHADES.map((c) => `<i style="background:${c}"></i>`).join("")}<span>More members</span></div>
+        <div class="map-legend"><span>Fewer</span>${Array.from({ length: SHADES }, (_, i) => `<i class="s${i}"></i>`).join("")}<span>More members</span></div>
       </div>
       <ol class="map-list">${list.slice(0, 8).map((d, i) => `
         <li><button type="button" data-n="${esc(d.label)}"><span class="rank">${i + 1}</span><span class="nm">${esc(d.label)}</span><span class="ct">${d.count}</span>
