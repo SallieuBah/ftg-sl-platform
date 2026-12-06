@@ -375,7 +375,7 @@ function viewRegister(el, loaded) {
       <p>Thank you for being part of the FTG-SL community. It takes about 4 minutes.</p>`}
       <ol class="reg-steps" id="reg-steps"></ol>
       <div class="autosave" id="autosave">${editing ? "Nothing changes until you save" : d ? `${I.save} Draft restored from this device` : "Your progress is saved automatically"}</div>
-      ${editing ? "" : `<p class="reg-update-link">Already registered? <a href="#update">Update your details</a></p>`}
+      ${editing ? "" : `<div class="reg-update"><p>Already registered?</p><a href="#update">Update my details ${I.arrow}</a></div>`}
     </aside>
     <div class="reg-main">
       <div class="progress"><div id="prog"></div></div>
