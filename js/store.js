@@ -1,6 +1,7 @@
 // Data layer: Supabase when configured, otherwise a local demo store.
 import { CONFIG } from "./config.js";
 import { UNIVERSITIES, FUNDING, SECTORS, SL_DISTRICTS, STOP_REASONS } from "./data.js";
+import { canonCountry, mergeCountries } from "./map.js";
 
 export const IS_DEMO = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY;
 
@@ -110,7 +111,7 @@ export function computeStats(rows) {
     discontinued: rows.filter((r) => has(r, "discontinued")).length,
     universities: new Set(uniStudies.map((s) => s.university)).size,
     cities: new Set(studies.map((s) => s.city)).size,
-    countries: new Set(rows.map((r) => r.current_country).filter(Boolean)).size,
+    countries: new Set(rows.map((r) => canonCountry(r.current_country)).filter(Boolean)).size, // "Turkey" and "Türkiye" count once
     byCity: countBy(uniqueBy(rows, (r) => (r.studies || []).map((s) => s.city)), (x) => x, 12),
     byUniversity: countBy(uniqueBy(rows, (r) => (r.studies || []).filter((s) => s.level !== "highschool").map((s) => s.university)), (x) => x, 10),
     byYear: yearCounts,
@@ -175,6 +176,8 @@ export async function getStats() {
   const client = await sb();
   const { data, error } = await client.rpc("public_stats");
   if (error) throw error;
+  // Count spelling variants ("Turkey", "Türkiye") as one country, the same way the map does.
+  if (data && Array.isArray(data.mapCountries)) data.countries = mergeCountries(data.mapCountries).length;
   return data;
 }
 

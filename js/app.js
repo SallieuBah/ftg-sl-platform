@@ -1,5 +1,5 @@
 import "./polyfills.js";
-import { renderWorldMap, mergeCountries } from "./map.js";
+import { renderWorldMap, mergeCountries, canonCountry } from "./map.js";
 import { CONFIG } from "./config.js";
 import {
   UNIVERSITIES, TURKISH_CITIES, COUNTRIES, SL_DISTRICTS, LEVELS, STUDY_STATUS, FUNDING, STOP_REASONS,
@@ -667,7 +667,7 @@ async function submit() {
     reference_code: ref, full_name: t(f.full_name), gender: f.gender, birth_year: num(f.birth_year), email: t(f.email).toLowerCase(),
     phone: t(f.phone), home_district: f.home_district,
     studies: f.studies.map((s) => ({ ...Object.fromEntries(Object.entries(s).map(([k, v]) => [k, t(v)])), start_year: num(s.start_year), end_year: num(s.end_year) })),
-    turkish_level: f.turkish_level, current_country: t(f.current_country), current_city: t(f.current_city), current_status: f.current_status,
+    turkish_level: f.turkish_level, current_country: canonCountry(t(f.current_country)), current_city: t(f.current_city), current_status: f.current_status,
     organization: working || f.current_status === "studying" ? t(f.organization) : "", job_title: working ? t(f.job_title) : "", sector: working ? f.sector : "",
     linkedin: t(f.linkedin), support_areas: f.support_areas, story: t(f.story), consent: true,
   };
@@ -811,7 +811,7 @@ async function renderDashboard(el) {
   try { adminState.rows = await store.listGraduates(); }
   catch (e) { console.error(e); el.innerHTML = `<div class="wrap"><div class="card empty" style="margin:60px 0">Could not load records: ${esc(e.message)}</div></div>`; return; }
   const rows = adminState.rows, s = store.computeStats(rows);
-  const countries = [...new Set(rows.map((r) => r.current_country).filter(Boolean))].sort();
+  const countries = [...new Set(rows.map((r) => canonCountry(r.current_country)).filter(Boolean))].sort();
   el.innerHTML = `<div class="wrap admin">
     <div class="admin-top">
       <div><span class="section-head" style="margin:0"><span class="kicker">Administration</span></span><h1>Graduate registry</h1></div>
@@ -860,7 +860,7 @@ function filtered() {
   }[sort];
   return rows.filter((r) => {
     if (status && !(r.studies || []).some((s) => s.status === status)) return false;
-    if (country && r.current_country !== country) return false;
+    if (country && canonCountry(r.current_country) !== country) return false;
     if (!nq) return true;
     const hay = norm([r.full_name, r.email, r.phone, r.reference_code, r.current_country, r.current_city, r.organization, r.job_title,
       ...(r.studies || []).flatMap((s) => [s.university, s.city, s.field])].join(" "));
