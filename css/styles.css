@@ -549,3 +549,13 @@ svg.world .bubble .ring { fill: none; stroke: var(--red); stroke-width: 2; vecto
   .map-legend i { width: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { svg.world .bubble .ring { animation: none; opacity: 0; } }
+
+/* Header on medium screens (tablets, small laptops): keep menu items on one line */
+.links a { white-space: nowrap; }
+@media (min-width: 801px) and (max-width: 1140px) {
+  .links { gap: 2px; }
+  .links a:not(.btn) { padding: 8px 10px; font-size: .9rem; }
+  .links .btn { margin-left: 4px; }
+  .brand small { max-width: 180px; }
+}
+@media (min-width: 801px) and (max-width: 940px) { .brand small { display: none; } }

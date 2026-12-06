@@ -11,7 +11,7 @@ export const CONFIG = {
   // Only used in DEMO mode to open the admin dashboard.
   DEMO_ADMIN_PASSCODE: "ftg-admin",
 
-  ORG_NAME: "Foundation of Türkiye Graduates – Sierra Leone",
+  ORG_NAME: "Foundation of Türkiye Graduates in Sierra Leone",
   ORG_SHORT: "FTG-SL",
   CONTACT_EMAIL: "info@ftgsl.org",
 };

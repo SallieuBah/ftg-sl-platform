@@ -301,7 +301,7 @@ function viewCommunity(el) {
 function viewAbout(el) {
   el.innerHTML = `
   <div class="page-hero wrap"><span class="section-head"><span class="kicker">About FTG-SL</span></span><h1>One foundation. Thousands of stories.</h1>
-    <p>The Foundation of Türkiye Graduates – Sierra Leone brings together every Sierra Leonean who studied in Türkiye.</p></div>
+    <p>The Foundation of Türkiye Graduates in Sierra Leone brings together every Sierra Leonean who studied in Türkiye.</p></div>
   <article class="prose reveal">
     <h2>Our mission</h2>
     <p>Over many years, Sierra Leoneans have travelled to Türkiye for university education, many through Türkiye Bursları and other scholarships. When they return or move on, their records are scattered. FTG-SL exists to bring this community together, so that we can support each other, support the next generation of students, and contribute to national development.</p>
@@ -513,7 +513,7 @@ function stepCommunity() {
     ${field("story", "Share a short story or message", `<textarea class="input" id="f-story" data-k="story" maxlength="2000" placeholder="What did studying in Türkiye mean for you? Any advice for future students?">${esc(f.story)}</textarea>`, { full: true, hint: "Optional · up to 2000 characters" })}
     <div class="field full" data-f="consent">
       <label class="consent"><input type="checkbox" data-k="consent" ${f.consent ? "checked" : ""}/>
-        <span>I confirm the information is accurate. I agree that the Foundation of Türkiye Graduates – Sierra Leone may store it and contact me, as described in the <a href="#about" target="_blank">privacy notice</a>. Only anonymous totals will ever be made public. <span class="req" style="color:var(--red)">*</span></span></label>
+        <span>I confirm the information is accurate. I agree that the Foundation of Türkiye Graduates in Sierra Leone may store it and contact me, as described in the <a href="#about" target="_blank">privacy notice</a>. Only anonymous totals will ever be made public. <span class="req" style="color:var(--red)">*</span></span></label>
       <span class="err">Please give your consent to continue</span></div>
   </div>`;
 }
