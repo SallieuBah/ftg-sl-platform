@@ -112,6 +112,7 @@ select jsonb_build_object(
   'byYear',       coalesce((select jsonb_agg(jsonb_build_object('label',label,'count',c) order by label)          from ranked where kind='year'), '[]'),
   'byLevel',      coalesce((select jsonb_agg(jsonb_build_object('label',label,'count',c) order by c desc, label) from ranked where kind='level'   and rn <= 10), '[]'),
   'byCountry',    coalesce((select jsonb_agg(jsonb_build_object('label',label,'count',c) order by c desc, label) from ranked where kind='country' and rn <= 10), '[]'),
+  'mapCountries', coalesce((select jsonb_agg(jsonb_build_object('label',label,'count',c) order by c desc, label) from ranked where kind='country'), '[]'),
   'byOccupation', coalesce((select jsonb_agg(jsonb_build_object('label',label,'count',c) order by c desc, label) from ranked where kind='occ'     and rn <= 10), '[]'),
   'bySector',     coalesce((select jsonb_agg(jsonb_build_object('label',label,'count',c) order by c desc, label) from ranked where kind='sector'  and rn <= 8), '[]')
 );

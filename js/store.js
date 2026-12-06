@@ -115,6 +115,7 @@ export function computeStats(rows) {
     byUniversity: countBy(uniqueBy(rows, (r) => (r.studies || []).filter((s) => s.level !== "highschool").map((s) => s.university)), (x) => x, 10),
     byYear: yearCounts,
     byCountry: countBy(rows, (r) => r.current_country, 10),
+    mapCountries: countBy(rows, (r) => r.current_country, 500),
     byOccupation: countBy(rows, (r) => r.current_status, 10),
     byLevel: countBy(uniqueBy(rows, (r) => (r.studies || []).map((s) => s.level)), (x) => x, 10),
     bySector: countBy(rows.filter((r) => ["employed","self","public"].includes(r.current_status)), (r) => r.sector, 8),

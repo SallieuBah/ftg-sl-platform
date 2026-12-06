@@ -1,4 +1,5 @@
 import "./polyfills.js";
+import { renderWorldMap, mergeCountries } from "./map.js";
 import { CONFIG } from "./config.js";
 import {
   UNIVERSITIES, TURKISH_CITIES, COUNTRIES, SL_DISTRICTS, LEVELS, STUDY_STATUS, FUNDING, STOP_REASONS,
@@ -275,6 +276,7 @@ function viewCommunity(el) {
     <div class="stats-grid reveal" style="margin-bottom:28px">
       ${[[s.total, "Registered members"], [s.graduated, "Graduated"], [s.studying, "Still studying"], [s.cities, "Turkish cities"]].map(([n, l]) => `<div class="stat"><div class="num" data-count="${n}">0</div><div class="lbl">${l}</div></div>`).join("")}
     </div>
+    ${s.total > 0 && (s.mapCountries || s.byCountry)?.length ? `<div class="card map-card reveal" id="map-card"></div>` : ""}
     ${s.total === 0 ? `<div class="card empty reveal"><h3 style="justify-content:center">No registrations yet</h3><p>Be the first to put your journey on the map.</p><a href="#register" class="btn btn-primary">Register now ${I.arrow}</a></div>` : `
     <div class="grid-2">
       <div class="card reveal span-2"><h3><span class="ic blue" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center">${I.cap}</span>Graduates by year</h3><p class="sub">Number of members graduating each year (hover a bar)</p>${columns(s.byYear)}</div>
@@ -284,13 +286,14 @@ function viewCommunity(el) {
       <div class="card reveal"><h3>Study outcomes</h3><p class="sub">Members with at least one programme in each state</p>${donut([
         { label: "Graduated", value: s.graduated, color: "#4caa48" }, { label: "Still studying", value: s.studying, color: "#2a54a5" }, { label: "Discontinued", value: s.discontinued, color: "#d8394f" },
       ], "outcomes")}</div>
-      <div class="card reveal"><h3>Where members live now</h3><p class="sub">Current country of residence</p>${bars(s.byCountry, { cls: "red" })}</div>
+      <div class="card reveal"><h3>Where members live now</h3><p class="sub">Current country of residence</p>${bars(mergeCountries(s.mapCountries || s.byCountry).slice(0, 10), { cls: "red" })}</div>
       <div class="card reveal"><h3>Levels of study</h3><p class="sub">Programmes completed or attended</p>${bars(s.byLevel, { fmt: (k) => labelOf(LEVELS, k) })}</div>
       ${s.bySector?.length ? `<div class="card reveal span-2"><h3>Sectors our professionals work in</h3><p class="sub">Employed, self-employed and public service members</p>${bars(s.bySector, { cls: "green" })}</div>` : ""}
     </div>
     <div class="cta-band reveal" style="margin-top:40px"><h2>Not on the map yet?</h2><p>Add your journey and help us build a stronger network.</p><a href="#register" class="btn btn-primary">Register now ${I.arrow}</a></div>`}`;
     countUp($("#comm"));
     reveal($("#comm"));
+    if ($("#map-card")) renderWorldMap($("#map-card"), s.mapCountries || s.byCountry);
   }).catch((e) => { console.error(e); $("#comm").innerHTML = `<div class="card empty">Statistics are unavailable right now. Please try again later.</div>`; });
 }
 
