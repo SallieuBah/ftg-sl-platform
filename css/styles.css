@@ -731,3 +731,18 @@ svg.world .lands path.s4, .map-legend i.s4 { fill: var(--map-s4); background: va
 [data-theme="dark"] .map-list button { box-shadow: inset 0 0 0 1px var(--line); }
 [data-theme="dark"] .map-list button:hover, [data-theme="dark"] .map-list button.sel { box-shadow: inset 0 0 0 1.5px var(--blue); }
 [data-theme="dark"] .map-list .bar span { background: linear-gradient(90deg, #3d6bd0, #9dbbff); }
+
+/* Password field with a show/hide (eye) button */
+.pw-wrap { position: relative; }
+.pw-wrap .input { padding-right: 52px; }
+.pw-toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: background .2s, color .2s;
+}
+.pw-toggle:hover { background: var(--blue-50); color: var(--navy); }
+.pw-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pw-toggle .eye-hide { display: none; }
+.pw-toggle[aria-pressed="true"] { color: var(--navy); }
+.pw-toggle[aria-pressed="true"] .eye-show { display: none; }
+.pw-toggle[aria-pressed="true"] .eye-hide { display: block; }
+.pw-wrap .input::-ms-reveal { display: none; } /* Edge's own eye would double up */

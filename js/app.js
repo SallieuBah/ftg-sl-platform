@@ -793,14 +793,24 @@ function renderLogin(el) {
     <h1>Admin sign in</h1><p class="muted">For authorised FTG-SL administrators only.</p>
     <form id="login">
       ${store.IS_DEMO ? "" : `<div class="field"><label for="a-email">Email</label><input class="input" id="a-email" type="email" required autocomplete="username"/></div>`}
-      <div class="field"><label for="a-pw">${store.IS_DEMO ? "Passcode" : "Password"}</label><input class="input" id="a-pw" type="password" required autocomplete="current-password"/></div>
+      <div class="field"><label for="a-pw">${store.IS_DEMO ? "Passcode" : "Password"}</label><div class="pw-wrap"><input class="input" id="a-pw" type="password" required autocomplete="current-password"/><button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false" title="Show password"><svg class="eye-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
       <button class="btn btn-primary" type="submit">Sign in ${I.arrow}</button>
     </form>
     ${store.IS_DEMO ? `<div class="demo-note"><b>Demo mode:</b> the passcode is <code>${esc(CONFIG.DEMO_ADMIN_PASSCODE)}</code>. Change it in <code>js/config.js</code>. Once Supabase is connected, admins sign in with email and password.</div>` : ""}
   </div></div>`;
+  // Eye button: show or hide the password while typing.
+  $("#pw-toggle").onclick = () => {
+    const pw = $("#a-pw"), t = $("#pw-toggle"), show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    const label = show ? "Hide password" : "Show password";
+    t.setAttribute("aria-pressed", String(show)); t.setAttribute("aria-label", label); t.title = label;
+    pw.focus({ preventScroll: true });
+    try { pw.setSelectionRange(pw.value.length, pw.value.length); } catch (_) {}
+  };
   $("#login").onsubmit = async (e) => {
     e.preventDefault();
-    const b = e.target.querySelector("button"); b.disabled = true;
+    const b = e.target.querySelector('button[type="submit"]'); b.disabled = true;
+    const pw = $("#a-pw"); if (pw.type !== "password") $("#pw-toggle").click(); // hide it again when signing in
     try { await store.adminSignIn($("#a-email")?.value, $("#a-pw").value); renderDashboard(el); }
     catch (err) { toast(err.message || "Sign in failed", "error"); b.disabled = false; }
   };
