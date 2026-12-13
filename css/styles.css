@@ -746,3 +746,12 @@ svg.world .lands path.s4, .map-legend i.s4 { fill: var(--map-s4); background: va
 .pw-toggle[aria-pressed="true"] .eye-show { display: none; }
 .pw-toggle[aria-pressed="true"] .eye-hide { display: block; }
 .pw-wrap .input::-ms-reveal { display: none; } /* Edge's own eye would double up */
+
+/* Admin tabs: graduates / masterclass */
+.admin-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; box-shadow: var(--shadow); margin-bottom: 22px; flex-wrap: wrap; }
+.admin-tab { border: 0; background: transparent; font: inherit; font-weight: 600; padding: 10px 18px; min-height: 44px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.admin-tab.on { background: var(--navy); color: #fff; }
+.mc-table td { min-width: 130px; max-width: 320px; vertical-align: top; white-space: normal; }
+.mc-table th { white-space: nowrap; }
+[data-theme="dark"] .admin-tabs { background: var(--card, #152238); }
+[data-theme="dark"] .admin-tab.on { background: #e2b64a; color: #10192e; }

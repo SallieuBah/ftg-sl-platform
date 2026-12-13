@@ -223,6 +223,19 @@ export async function listGraduates() {
   return all;
 }
 
+export async function listMasterclass() {
+  if (IS_DEMO) return [];
+  const client = await sb();
+  const all = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await client.from("masterclass_applications").select("*").order("created_at", { ascending: false }).range(from, from + 999);
+    if (error) throw error;
+    all.push(...data);
+    if (data.length < 1000) break;
+  }
+  return all;
+}
+
 export async function deleteGraduate(id) {
   if (IS_DEMO) return demoSave(demoLoad().filter((r) => r.id !== id));
   const client = await sb();

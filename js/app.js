@@ -823,6 +823,10 @@ async function renderDashboard(el) {
   const rows = adminState.rows, s = store.computeStats(rows);
   const countries = [...new Set(rows.map((r) => canonCountry(r.current_country)).filter(Boolean))].sort();
   el.innerHTML = `<div class="wrap admin">
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab on" data-tab="g" role="tab" aria-selected="true">Graduates</button>
+      <button class="admin-tab" data-tab="m" role="tab" aria-selected="false">Masterclass</button>
+    </div>
     <div class="admin-top">
       <div><span class="section-head" style="margin:0"><span class="kicker">Administration</span></span><h1>Graduate registry</h1></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -858,7 +862,70 @@ async function renderDashboard(el) {
   $("#reset-demo")?.addEventListener("click", () => { store.resetDemo(); toast("Demo data restored"); renderDashboard(el); });
   $("#clear-demo")?.addEventListener("click", async () => { if (await askConfirm("Remove all demo records from this browser?", "Remove all")) { store.resetDemo(true); renderDashboard(el); } });
   $("#tbody").onclick = (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) openDrawer(adminState.rows.find((r) => String(r.id) === tr.dataset.id), el); };
+  bindTabs(el);
   renderTable();
+}
+
+/* ── Masterclass applications (SL-MOIC Public Speaking Masterclass) ── */
+const MC_COLS = [["Submitted", "created_at"], ["Full name", "full_name"], ["Phone", "phone"], ["Email", "email"], ["SL-MOIC editions", "editions"], ["Roles", "roles"],
+  ["Speaking experience", "experience_level"], ["Feeling when speaking", "speaking_feeling"], ["Biggest challenge", "biggest_challenge"], ["Top 3 skills", "top_skills"],
+  ["Development goal", "development_goal"], ["Commitment", "commitment"]];
+const mcState = { rows: [], q: "" };
+const fmtDT = (d) => new Date(d).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+function bindTabs(el) {
+  $$(".admin-tab").forEach((b) => (b.onclick = () => (b.dataset.tab === "m" ? renderMasterclass(el) : renderDashboard(el))));
+}
+
+async function renderMasterclass(el) {
+  el.innerHTML = `<div class="wrap admin"><div class="skel" style="height:400px;border-radius:20px"></div></div>`;
+  try { mcState.rows = await store.listMasterclass(); }
+  catch (e) { console.error(e); el.innerHTML = `<div class="wrap"><div class="card empty" style="margin:60px 0">Could not load applications: ${esc(e.message)}</div></div>`; return; }
+  const rows = mcState.rows;
+  const committed = rows.filter((r) => (r.commitment || "").startsWith("Yes")).length;
+  const discuss = rows.filter((r) => (r.commitment || "").startsWith("I may")).length;
+  el.innerHTML = `<div class="wrap admin">
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab" data-tab="g" role="tab" aria-selected="false">Graduates</button>
+      <button class="admin-tab on" data-tab="m" role="tab" aria-selected="true">Masterclass</button>
+    </div>
+    <div class="admin-top">
+      <div><span class="section-head" style="margin:0"><span class="kicker">SL-MOIC Public Speaking Masterclass</span></span><h1>Masterclass applications</h1></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="mc-export">${I.download} Export CSV (Excel)</button>
+        <button class="btn btn-danger btn-sm" id="logout">Sign out</button>
+      </div>
+    </div>
+    <div class="admin-kpis">
+      ${[[rows.length, "Applications"], [committed, "Fully committed"], [discuss, "Need to discuss schedule"]].map(([n, l]) => `<div class="kpi"><b data-count="${n}">0</b><span>${l}</span></div>`).join("")}
+    </div>
+    <div class="toolbar"><div class="search">${I.search}<input class="input" id="mc-q" placeholder="Search name, email, phone…" value="${esc(mcState.q)}"/></div></div>
+    <div class="table-wrap mc-table"><table>
+      <thead><tr>${MC_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody id="mc-body"></tbody></table></div>
+  </div>`;
+  countUp(el);
+  const draw = () => {
+    const q = mcState.q.trim().toLowerCase();
+    const list = q ? rows.filter((r) => [r.full_name, r.email, r.phone].join(" ").toLowerCase().includes(q)) : rows;
+    $("#mc-body").innerHTML = list.length
+      ? list.map((r) => `<tr>${MC_COLS.map(([, k]) => `<td>${esc(k === "created_at" ? fmtDT(r[k]) : r[k])}</td>`).join("")}</tr>`).join("")
+      : `<tr><td colspan="${MC_COLS.length}" class="empty">${rows.length ? "No matches." : "No applications yet."}</td></tr>`;
+    return list;
+  };
+  let shown = draw();
+  $("#mc-q").oninput = (e) => { mcState.q = e.target.value; shown = draw(); };
+  $("#mc-export").onclick = () => exportMasterclass(shown);
+  $("#logout").onclick = async () => { await store.adminSignOut(); toast("Signed out"); renderLogin(el); };
+  bindTabs(el);
+}
+
+function exportMasterclass(rows) {
+  const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const lines = rows.map((r) => MC_COLS.map(([, k]) => cell(k === "created_at" ? fmtDT(r[k]) : r[k])).join(","));
+  const blob = new Blob(["﻿" + [MC_COLS.map(([l]) => l).join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `sl-moic-masterclass-applications-${new Date().toISOString().slice(0, 10)}.csv` });
+  a.click(); URL.revokeObjectURL(a.href);
+  toast(`Exported ${rows.length} applications`);
 }
 
 function filtered() {
